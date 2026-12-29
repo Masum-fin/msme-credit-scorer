@@ -132,22 +132,26 @@ def analyze_credit_health(df, rev_shock_pct=0.0, rate_hike_bps=0):
     reasons = []
     strengths = []
 
+    active_dscr = stressed_dscr if (rev_shock_pct > 0 or rate_hike_bps > 0) else dscr
+    dscr_label = "Stressed DSCR" if (rev_shock_pct > 0 or rate_hike_bps > 0) else "Cash DSCR"
+
     # 1. Debt Service Capacity / DSCR (Max 35 pts)
-    if dscr >= 2.0:
+    if active_dscr >= 2.0:
         dscr_score = 35
-        strengths.append(f"Strong Cash DSCR of {dscr:.2f}x (well above 1.25x institutional threshold).")
-    elif dscr >= 1.5:
+        strengths.append(f"Strong {dscr_label} of {active_dscr:.2f}x (well above 1.25x institutional threshold).")
+    elif active_dscr >= 1.5:
         dscr_score = 28
-        strengths.append(f"Healthy Cash DSCR of {dscr:.2f}x providing adequate debt coverage.")
-    elif dscr >= 1.25:
+        strengths.append(f"Healthy {dscr_label} of {active_dscr:.2f}x providing adequate debt coverage.")
+    elif active_dscr >= 1.25:
         dscr_score = 20
-        reasons.append(f"Moderate DSCR ({dscr:.2f}x): tight cushion for incremental debt.")
-    elif dscr >= 1.0:
+        reasons.append(f"Moderate {dscr_label} ({active_dscr:.2f}x): tight cushion for incremental debt.")
+    elif active_dscr >= 1.0:
         dscr_score = 10
-        reasons.append(f"Borderline DSCR ({dscr:.2f}x): operating cash flows barely cover existing EMIs.")
+        reasons.append(f"Borderline {dscr_label} ({active_dscr:.2f}x): operating cash flows barely cover existing EMIs.")
     else:
         dscr_score = 0
-        reasons.append(f"Critical DSCR Deficit ({dscr:.2f}x): operating cash flows insufficient to service current debt.")
+        reasons.append(f"Critical {dscr_label} Deficit ({active_dscr:.2f}x): operating cash flows insufficient to service current debt.")
+
 
     # 2. Banking Conduct & Bounce Track Record (Max 30 pts)
     if bounce_count == 0:
@@ -196,25 +200,24 @@ def analyze_credit_health(df, rev_shock_pct=0.0, rate_hike_bps=0):
 
     total_score = int(np.clip(dscr_score + conduct_score + stability_score + liquidity_score - penalty, 0, 100))
 
-    # Risk Tier & Decisioning
-    if total_score >= 75 and bounce_count == 0 and dscr >= 1.5:
+       # Risk Tier & Decisioning
+    if total_score >= 75 and bounce_count == 0 and active_dscr >= 1.5:
         risk_tier = "Low Risk (Prime)"
         decision = "APPROVE — Eligible for Preferential Working Capital Limit"
-    elif total_score >= 50 and dscr >= 1.15:
+    elif total_score >= 50 and active_dscr >= 1.15:
         risk_tier = "Moderate Risk (Standard)"
         decision = "CONDITIONAL APPROVAL — Approve with Capped Limit / Senior Credit Review"
     else:
         risk_tier = "High Risk (Sub-Prime / Watchlist)"
         decision = "DECLINE / REFER — High Default Probability Under Current Cash Flows"
 
-    # Safe Working Capital Loan Limit Estimation
-    # Target: Keep post-loan DSCR >= 1.25x and limit <= 20% of annualized operating inflows
-    annualized_inflow = avg_monthly_inflow * 12
-    max_additional_emi = max(0.0, (avg_net_op_cf / 1.25) - avg_monthly_emi)
-    # Assuming 24-month working capital term loan at ~15% p.a. (EMI factor ~0.0485 per rupee)
+        # Safe Working Capital Loan Limit Estimation (stress-adjusted)
+    annualized_inflow = stressed_inflow * 12
+    max_additional_emi = max(0.0, (stressed_net_cf / 1.25) - stressed_emi)
     capacity_based_limit = max_additional_emi / 0.0485
     turnover_based_limit = annualized_inflow * 0.20
     recommended_limit = round(min(capacity_based_limit, turnover_based_limit), -3) if total_score >= 50 else 0.0
+
 
     return {
         "score": total_score,

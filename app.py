@@ -168,6 +168,10 @@ with col_left:
     if enable_gst:
         fig.add_trace(go.Bar(x=m_df["Month"], y=m_df["GSTR3B_Turnover"], name="Reported GSTR-3B Sales", marker_color="#6C757D"))
     fig.add_trace(go.Bar(x=m_df["Month"], y=m_df["Operating_Outflow"], name="Operating Outflows", marker_color="#F18F01"))
+    if rev_shock > 0:
+        stressed_series = m_df["Operating_Inflow"] * (1 - rev_shock / 100.0)
+        fig.add_trace(go.Scatter(x=m_df["Month"], y=stressed_series, name=f"Stressed Inflows (-{rev_shock}%)", mode="lines+markers", line=dict(color="#7B2CBF", width=2, dash="dash")))
+
     fig.add_trace(go.Scatter(x=m_df["Month"], y=m_df["EMI_Obligation"], name="Debt / EMI Service", mode="lines+markers", line=dict(color="#C73E1D", width=3)))
     fig.update_layout(barmode="group", height=360, margin=dict(l=10, r=10, t=20, b=10), legend=dict(orientation="h", y=1.15))
     st.plotly_chart(fig, use_container_width=True)
