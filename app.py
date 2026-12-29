@@ -13,37 +13,45 @@ st.set_page_config(
 )
 st.markdown("""
 <style>
+    /* Frosted Glass KPI Metric Cards */
     div[data-testid="stMetric"] {
-        background-color: #FFFFFF;
-        border: 1px solid #E2E8F0;
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         padding: 16px 18px;
         border-radius: 12px;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
     }
+    div[data-testid="stMetricLabel"] p,
     div[data-testid="stMetricLabel"] {
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: #475569;
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+        color: #CBD5E1 !important;
     }
+    div[data-testid="stMetricValue"] div,
     div[data-testid="stMetricValue"] {
-        font-size: 1.55rem;
-        font-weight: 700;
-        color: #0F172A;
+        font-size: 1.55rem !important;
+        font-weight: 700 !important;
+        color: #F8FAFC !important;
     }
+    /* Sleek FinTech Download Buttons */
     .stDownloadButton > button {
-        background-color: #1B4965;
-        color: white;
+        background: linear-gradient(135deg, #0284C7 0%, #1D4ED8 100%);
+        color: #FFFFFF !important;
         border-radius: 8px;
         font-weight: 600;
-        border: none;
-        padding: 0.5rem 1.2rem;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        padding: 0.55rem 1.25rem;
+        transition: all 0.2s ease;
     }
     .stDownloadButton > button:hover {
-        background-color: #13354A;
-        color: white;
+        background: linear-gradient(135deg, #0369A1 0%, #1E40AF 100%);
+        border-color: rgba(255, 255, 255, 0.3);
     }
 </style>
 """, unsafe_allow_html=True)
+
 
 # --- Header ---
 st.title("🏦 Automated MSME Credit & Cash-Flow Health Scorer")
@@ -211,29 +219,46 @@ with col_left:
 
 with col_right:
     st.subheader("Credit Health Risk Gauge")
-    gauge_color = "#16A34A" if score >= 75 else ("#D97706" if score >= 50 else "#DC2626")
+    gauge_color = "#22C55E" if score >= 75 else ("#F59E0B" if score >= 50 else "#EF4444")
     fig2 = go.Figure(go.Indicator(
         mode="gauge+number",
         value=score,
-        number={"suffix": " / 100", "font": {"size": 32, "color": "#0F172A"}},
+        number={"suffix": " / 100", "font": {"size": 30, "color": "#F8FAFC"}},
         gauge={
-            "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#64748B"},
+            "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#94A3B8", "tickfont": {"color": "#94A3B8"}},
             "bar": {"color": gauge_color},
-            "bgcolor": "white",
+            "bgcolor": "rgba(255, 255, 255, 0.04)",
             "borderwidth": 1,
-            "bordercolor": "#E2E8F0",
+            "bordercolor": "rgba(255, 255, 255, 0.12)",
             "steps": [
-                {"range": [0, 50], "color": "#FEE2E2"},
-                {"range": [50, 75], "color": "#FEF3C7"},
-                {"range": [75, 100], "color": "#DCFCE7"},
+                {"range": [0, 50], "color": "rgba(239, 68, 68, 0.22)"},
+                {"range": [50, 75], "color": "rgba(245, 158, 11, 0.22)"},
+                {"range": [75, 100], "color": "rgba(34, 197, 94, 0.22)"},
             ],
         },
     ))
-    fig2.update_layout(height=230, margin=dict(l=20, r=20, t=20, b=10), paper_bgcolor="rgba(0,0,0,0)")
+    fig2.update_layout(
+        height=210,
+        margin=dict(l=20, r=20, t=15, b=5),
+        paper_bgcolor="rgba(0,0,0,0)",
+        font={"color": "#E2E8F0"},
+    )
     st.plotly_chart(fig2, use_container_width=True)
 
+    # Clean Glass Scorecard Pillar Attribution
+    pillar_html = ""
     for pillar, pts in result["sub_scores"].items():
-        st.caption(f"**{pillar}:** {pts} pts")
+        badge_color = "#EF4444" if pts < 0 else ("#22C55E" if pts >= 15 else "#F59E0B")
+        pillar_html += f"""
+        <div style="display:flex; justify-content:space-between; align-items:center;
+                    background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08);
+                    padding:6px 12px; border-radius:6px; margin-bottom:5px; font-size:0.84rem;">
+            <span style="color:#CBD5E1;">{pillar}</span>
+            <span style="font-weight:700; color:{badge_color};">{pts} pts</span>
+        </div>
+        """
+    st.markdown(pillar_html, unsafe_allow_html=True)
+
 
 # --- GST Reconciliation Summary Strip ---
 if gst_summary:
