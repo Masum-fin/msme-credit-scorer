@@ -1,256 +1,107 @@
-import streamlit as st
-import pandas as pd
-import plotly.express as px
-import plotly.graph_objects as go
-from parser import load_statement
-from scoring_engine import analyze_credit_health
-from pdf_report import generate_cam_pdf
+from fpdf import FPDF
+from datetime import datetime
 
-st.set_page_config(
-    page_title="MSME Credit & Cash-Flow Health Scorer",
-    page_icon="🏦",
-    layout="wide",
-)
+class CAMReport(FPDF):
+    def header(self):
+        self.set_font("Helvetica", "B", 14)
+        self.set_text_color(20, 50, 90)
+        self.cell(0, 8, "MSME CREDIT & CASH-FLOW ASSESSMENT MEMO (CAM)", ln=True, align="C")
+        self.set_font("Helvetica", "", 9)
+        self.set_text_color(100, 100, 100)
+        self.cell(0, 5, f"Generated on {datetime.now().strftime('%d %b %Y, %H:%M')} | Automated Cash-Flow Underwriting Engine", ln=True, align="C")
+        self.ln(4)
+        self.set_draw_color(200, 200, 200)
+        self.line(10, self.get_y(), 200, self.get_y())
+        self.ln(5)
 
-# --- Header ---
-st.title("🏦 Automated MSME Credit & Cash-Flow Health Scorer")
-st.caption(
-    "Cash-Flow Underwriting Engine, GST Reconciliation & PDF Credit Memo Generator | Built by Masum Hassan Khan"
-)
+    def footer(self):
+        self.set_y(-15)
+        self.set_font("Helvetica", "I", 8)
+        self.set_text_color(128, 128, 128)
+        self.cell(0, 10, f"Confidential Underwriting Summary - Page {self.page_no()}", align="C")
 
-# --- Sidebar: Data Input, GST Cross-Check & Stress Testing ---
-with st.sidebar:
-    st.header("1. Bank Statement Input")
-    input_mode = st.radio(
-        "Choose Data Source:",
-        ["Use Sample MSME Profile (Demo)", "Upload CSV or Bank PDF"],
-    )
+def clean_text(text):
+    return str(text).replace("₹", "INR ").replace("≥", ">=").replace("—", "-").encode("latin-1", "replace").decode("latin-1")
 
-    uploaded_file = None
-    pdf_password = ""
-    sample_choice = "Healthy Manufacturer (Pune)"
+def generate_cam_pdf(borrower_name, result, rev_shock, rate_hike, gst_summary=None):
+    pdf = CAMReport()
+    pdf.add_page()
+    kpis = result["kpis"]
 
-    if input_mode == "Use Sample MSME Profile (Demo)":
-        sample_choice = st.selectbox(
-            "Select Sample Borrower:",
-            [
-                "Healthy Manufacturer (Pune)",
-                "Seasonal Wholesale Trader (Surat)",
-                "Distressed Electronics Retailer (Jaipur)",
-            ],
-        )
-    else:
-        uploaded_file = st.file_uploader(
-            "Upload 6–12 Month Statement (.csv or .pdf)",
-            type=["csv", "pdf"],
-        )
-        pdf_password = st.text_input("PDF Password (if encrypted)", type="password")
+    pdf.set_fill_color(240, 244, 248)
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.set_text_color(0, 0, 0)
+    pdf.cell(0, 8, clean_text(f"  1. BORROWER & UNDERWRITING VERDICT: {borrower_name.upper()}"), ln=True, fill=True)
+    pdf.ln(2)
 
-    st.divider()
-    st.header("2. GST Cross-Check (Optional)")
-    enable_gst = st.checkbox("Compare against GSTR-3B Turnover", value=True)
-    gst_multiplier = 1.0
-    if enable_gst and input_mode == "Use Sample MSME Profile (Demo)":
-        gst_scenario = st.selectbox(
-            "Sample GST Filing Scenario:",
-            [
-                "Aligned GST Filings (~98% Bank Realization)",
-                "Inflated GST Turnover (Suspected Paper Billing)",
-                "Unreported Cash Sales (Bank Credits > GST)",
-            ],
-        )
-        gst_multiplier = {
-            "Aligned GST Filings (~98% Bank Realization)": 1.02,
-            "Inflated GST Turnover (Suspected Paper Billing)": 1.65,
-            "Unreported Cash Sales (Bank Credits > GST)": 0.65,
-        }[gst_scenario]
+    summary_rows = [
+        ("Credit Health Score:", f"{result['score']} / 100  ({result['risk_tier']})"),
+        ("Underwriting Decision:", result["decision"]),
+        ("Recommended WC Limit:", f"INR {result['recommended_limit']:,.0f}  (24M Term @ 15% p.a. benchmark)"),
+    ]
+    for label, val in summary_rows:
+        pdf.set_font("Helvetica", "B", 10)
+        pdf.cell(55, 6, clean_text(label))
+        pdf.set_font("Helvetica", "", 10)
+        pdf.cell(0, 6, clean_text(val), ln=True)
+    pdf.ln(4)
 
-    st.divider()
-    st.header("3. Sensitivity & Stress Testing")
-    rev_shock = st.slider("Simulate Monthly Revenue Drop (%)", 0, 50, 0, 5)
-    rate_hike = st.slider("Simulate Interest Rate Hike (bps)", 0, 500, 0, 50)
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.cell(0, 8, "  2. KEY CASH-FLOW & DEBT SERVICE METRICS (MONTHLY AVERAGES)", ln=True, fill=True)
+    pdf.ln(2)
 
-# --- Load Statement ---
-sample_map = {
-    "Healthy Manufacturer (Pune)": ("sample_data/healthy_manufacturer.csv", "Precision Auto Components Pvt Ltd"),
-    "Seasonal Wholesale Trader (Surat)": ("sample_data/seasonal_trader.csv", "Shree Ganesh Garments & Textiles"),
-    "Distressed Electronics Retailer (Jaipur)": ("sample_data/distressed_retailer.csv", "Apex Electronics & Mobiles"),
-}
+    metrics = [
+        ("Avg Monthly Operating Inflow", f"INR {kpis['avg_monthly_inflow']:,.2f}", "Baseline Cash DSCR", f"{kpis['dscr']:.2f}x"),
+        ("Avg Monthly Operating Outflow", f"INR {kpis['avg_monthly_outflow']:,.2f}", f"Stressed DSCR (-{rev_shock}% / +{rate_hike}bps)", f"{kpis['stressed_dscr']:.2f}x"),
+        ("Net Operating Cash Flow", f"INR {kpis['avg_net_op_cf']:,.2f}", "Inflow Volatility (CV)", f"{kpis['inflow_cv']:.2f}"),
+        ("Existing Monthly EMI Burden", f"INR {kpis['avg_monthly_emi']:,.2f}", "Cheque / ECS Bounces", f"{kpis['bounce_count']}"),
+        ("Average Monthly Balance (AMB)", f"INR {kpis['amb']:,.2f}", "ATM Cash Leakage Ratio", f"{kpis['cash_withdrawal_ratio']*100:.1f}%"),
+    ]
 
-try:
-    if input_mode == "Use Sample MSME Profile (Demo)":
-        file_path, borrower_name = sample_map[sample_choice]
-        df = load_statement(file_path)
-    else:
-        if uploaded_file is None:
-            st.info("👈 Upload a bank statement CSV/PDF or switch to **Use Sample MSME Profile (Demo)** in the sidebar to begin.")
-            st.stop()
-        borrower_name = uploaded_file.name.rsplit(".", 1)[0].replace("_", " ").title()
-        df = load_statement(uploaded_file, filename=uploaded_file.name, password=pdf_password)
-except Exception as e:
-    st.error(f"Error parsing bank statement: {e}")
-    st.stop()
+    pdf.set_font("Helvetica", "", 9)
+    for m1, v1, m2, v2 in metrics:
+        pdf.cell(52, 6, clean_text(m1), border=1)
+        pdf.set_font("Helvetica", "B", 9)
+        pdf.cell(43, 6, clean_text(v1), border=1)
+        pdf.set_font("Helvetica", "", 9)
+        pdf.cell(55, 6, clean_text(m2), border=1)
+        pdf.set_font("Helvetica", "B", 9)
+        pdf.cell(40, 6, clean_text(v2), border=1, ln=True)
+        pdf.set_font("Helvetica", "", 9)
+    pdf.ln(4)
 
-# --- Run Underwriting Engine ---
-result = analyze_credit_health(df, rev_shock_pct=rev_shock, rate_hike_bps=rate_hike)
-kpis = result["kpis"]
-m_df = result["monthly_df"].copy()
+    if gst_summary:
+        pdf.set_font("Helvetica", "B", 11)
+        pdf.cell(0, 8, "  3. GSTR-3B TURNOVER VS. BANK CREDIT RECONCILIATION", ln=True, fill=True)
+        pdf.ln(2)
+        pdf.set_font("Helvetica", "", 10)
+        pdf.cell(0, 6, clean_text(f"Reported 6-Month GSTR-3B Turnover : INR {gst_summary['total_gst']:,.2f}"), ln=True)
+        pdf.cell(0, 6, clean_text(f"Verified Bank Operating Credits   : INR {gst_summary['total_bank']:,.2f}"), ln=True)
+        pdf.cell(0, 6, clean_text(f"Bank-to-GST Realization Ratio     : {gst_summary['ratio']*100:.1f}%  |  Status: {gst_summary['status']}"), ln=True)
+        pdf.ln(4)
 
-# --- GST vs. Bank Statement Cross-Checking Logic ---
-gst_summary = None
-if enable_gst:
-    if input_mode == "Use Sample MSME Profile (Demo)":
-        m_df["GSTR3B_Turnover"] = (m_df["Operating_Inflow"] * gst_multiplier).round(0)
-    else:
-        st.sidebar.markdown("**Enter Monthly GSTR-3B Sales (₹):**")
-        gst_inputs = []
-        for idx, row in m_df.iterrows():
-            val = st.sidebar.number_input(
-                f"GST {row['Month']}", min_value=0.0, value=float(row["Operating_Inflow"]), step=10000.0, key=f"gst_{idx}"
-            )
-            gst_inputs.append(val)
-        m_df["GSTR3B_Turnover"] = gst_inputs
+    sec_num = 4 if gst_summary else 3
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.cell(0, 8, f"  {sec_num}. CREDIT STRENGTHS & POLICY REASON CODES", ln=True, fill=True)
+    pdf.ln(2)
 
-    total_gst = m_df["GSTR3B_Turnover"].sum()
-    total_bank = m_df["Operating_Inflow"].sum()
-    realization_ratio = (total_bank / total_gst) if total_gst > 0 else 1.0
-
-    if realization_ratio < 0.75:
-        gst_status = "RED FLAG: Suspected Turnover Inflation (Bank credits < 75% of GST sales)"
-        result["score"] = max(0, result["score"] - 12)
-        result["reasons"].append(
-            f"GST-Bank Mismatch: Only {realization_ratio*100:.1f}% of reported GSTR-3B turnover (₹{total_gst:,.0f}) realized in bank."
-        )
-    elif realization_ratio > 1.30:
-        gst_status = "WATCHLIST: Unreported / Non-GST Inflows (Bank credits > 130% of GST sales)"
-        result["reasons"].append(
-            f"GST Under-Reporting Alert: Bank credits exceed GSTR-3B turnover by {(realization_ratio-1)*100:.1f}%."
-        )
-    else:
-        gst_status = "VERIFIED: Strong Alignment Between GSTR-3B & Bank Credits"
-        result["strengths"].append(
-            f"Healthy GST-to-Bank realization ({realization_ratio*100:.1f}% of GSTR-3B sales routed through bank)."
-        )
-
-    gst_summary = {
-        "total_gst": total_gst,
-        "total_bank": total_bank,
-        "ratio": realization_ratio,
-        "status": gst_status,
-    }
-
-# --- Decision Banner ---
-score = result["score"]
-if score >= 75:
-    st.success(f"**Borrower:** {borrower_name} | **Underwriting Decision:** {result['decision']}")
-elif score >= 50:
-    st.warning(f"**Borrower:** {borrower_name} | **Underwriting Decision:** {result['decision']}")
-else:
-    st.error(f"**Borrower:** {borrower_name} | **Underwriting Decision:** {result['decision']}")
-
-# --- Top KPI Row ---
-c1, c2, c3, c4, c5 = st.columns(5)
-c1.metric("Credit Health Score", f"{score} / 100", result["risk_tier"])
-c2.metric("Cash-Flow DSCR", f"{kpis['dscr']:.2f}x", f"Stressed: {kpis['stressed_dscr']:.2f}x")
-c3.metric("Avg Monthly Balance", f"₹{kpis['amb']:,.0f}")
-c4.metric("Cheque / ECS Bounces", f"{kpis['bounce_count']}", "Red Flag" if kpis["bounce_count"] > 0 else "Clean", delta_color="inverse")
-c5.metric("Recommended WC Limit", f"₹{result['recommended_limit']:,.0f}")
-
-st.divider()
-
-# --- Charts Row ---
-col_left, col_right = st.columns([3, 2])
-
-with col_left:
-    st.subheader("Monthly Cash-Flow & Debt Service Trajectory")
-    fig = go.Figure()
-    fig.add_trace(go.Bar(x=m_df["Month"], y=m_df["Operating_Inflow"], name="Bank Operating Inflows", marker_color="#2E86AB"))
-    if enable_gst:
-        fig.add_trace(go.Bar(x=m_df["Month"], y=m_df["GSTR3B_Turnover"], name="Reported GSTR-3B Sales", marker_color="#6C757D"))
-    fig.add_trace(go.Bar(x=m_df["Month"], y=m_df["Operating_Outflow"], name="Operating Outflows", marker_color="#F18F01"))
-    fig.add_trace(go.Scatter(x=m_df["Month"], y=m_df["EMI_Obligation"], name="Debt / EMI Service", mode="lines+markers", line=dict(color="#C73E1D", width=3)))
-    fig.update_layout(barmode="group", height=360, margin=dict(l=10, r=10, t=20, b=10), legend=dict(orientation="h", y=1.15))
-    st.plotly_chart(fig, use_container_width=True)
-
-with col_right:
-    st.subheader("Underwriting Pillar Breakdown")
-    sub_df = pd.DataFrame({
-        "Pillar": list(result["sub_scores"].keys()),
-        "Points": list(result["sub_scores"].values()),
-    })
-    fig2 = px.bar(
-        sub_df,
-        x="Points",
-        y="Pillar",
-        orientation="h",
-        text="Points",
-        color="Points",
-        color_continuous_scale="RdYlGn",
-    )
-    fig2.update_layout(height=360, margin=dict(l=10, r=10, t=20, b=10), showlegend=False, coloraxis_showscale=False)
-    st.plotly_chart(fig2, use_container_width=True)
-
-# --- GST Reconciliation Summary Strip ---
-if gst_summary:
-    st.subheader("🧾 GSTR-3B Turnover vs. Bank Credit Cross-Check")
-    g1, g2, g3 = st.columns(3)
-    g1.metric("6-Month Reported GSTR-3B Sales", f"₹{gst_summary['total_gst']:,.0f}")
-    g2.metric("6-Month Verified Bank Credits", f"₹{gst_summary['total_bank']:,.0f}")
-    g3.metric("Bank-to-GST Realization Ratio", f"{gst_summary['ratio']*100:.1f}%", gst_summary["status"].split(":")[0])
-
-st.divider()
-
-# --- Automated Credit Assessment Memo (CAM) ---
-st.subheader("📋 Automated Credit Assessment Memo (CAM)")
-cam_col1, cam_col2 = st.columns(2)
-
-with cam_col1:
-    st.markdown("**✅ Key Credit Strengths**")
+    pdf.set_font("Helvetica", "B", 10)
+    pdf.cell(0, 6, "Key Credit Strengths:", ln=True)
+    pdf.set_font("Helvetica", "", 9)
     if result["strengths"]:
         for s in result["strengths"]:
-            st.markdown(f"- {s}")
+            pdf.multi_cell(0, 5, clean_text(f"  [+] {s}"))
     else:
-        st.markdown("- *No material credit strengths identified.*")
+        pdf.cell(0, 5, "  - No material strengths identified.", ln=True)
+    pdf.ln(2)
 
-with cam_col2:
-    st.markdown("**⚠️ Risk Factors & Policy Reason Codes**")
+    pdf.set_font("Helvetica", "B", 10)
+    pdf.cell(0, 6, "Risk Flags, Mitigants & Rejection Reason Codes:", ln=True)
+    pdf.set_font("Helvetica", "", 9)
     if result["reasons"]:
         for r in result["reasons"]:
-            st.markdown(f"- {r}")
+            pdf.multi_cell(0, 5, clean_text(f"  [!] {r}"))
     else:
-        st.markdown("- *No adverse risk flags triggered.*")
+        pdf.cell(0, 5, "  - None. Clean cash-flow conduct.", ln=True)
 
-# Generate downloadable PDF CAM
-pdf_bytes = generate_cam_pdf(borrower_name, result, rev_shock, rate_hike, gst_summary=gst_summary)
-st.download_button(
-    label="📄 Download Bank-Grade Credit Assessment Memo (PDF)",
-    data=pdf_bytes,
-    file_name=f"{borrower_name.replace(' ', '_')}_CAM_Report.pdf",
-    mime="application/pdf",
-)
-
-# --- Red-Flag & Ledger Audit Tabs ---
-st.divider()
-tab1, tab2 = st.tabs(["🚨 Red-Flag & Governance Audit", "📑 Categorized Bank Ledger"])
-
-with tab1:
-    if result["red_flag_df"].empty:
-        st.success("No bounced cheques, NACH returns, heavy ATM withdrawals, or circular transfers detected.")
-    else:
-        st.dataframe(
-            result["red_flag_df"][["Date", "Narration", "Category", "Debit", "Credit", "Balance"]],
-            use_container_width=True,
-        )
-
-with tab2:
-    st.dataframe(
-        result["tagged_df"][["Date", "Narration", "Category", "Debit", "Credit", "Balance"]],
-        use_container_width=True,
-)
-csv_export = result["tagged_df"].to_csv(index=False).encode("utf-8")
-st.download_button(
-"📤 Export Standardized Transactions (CSV)",
-data=csv_export,
-file_name="standardized_bank_statement.csv",
-mime="text/csv",
-)
+    return bytes(pdf.output())
