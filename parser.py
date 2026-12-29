@@ -39,7 +39,7 @@ def standardize_columns(df):
         raise ValueError(f"Could not detect required columns: {missing}. Found: {list(df.columns)}")
 
     df = df[required].copy()
-    df["Date"] = pd.to_datetime(df["Date"], format="mixed", dayfirst=True, errors="coerce")
+    df["Date"] = pd.to_datetime(df["Date"], format="mixed", dayfirst=False, errors="coerce")
     df = df.dropna(subset=["Date"]).reset_index(drop=True)
     df["Narration"] = df["Narration"].astype(str).str.strip()
 
