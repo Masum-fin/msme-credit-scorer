@@ -5,10 +5,10 @@ class CAMReport(FPDF):
     def header(self):
         self.set_font("Helvetica", "B", 14)
         self.set_text_color(20, 50, 90)
-        self.cell(0, 8, "MSME CREDIT & CASH-FLOW ASSESSMENT MEMO (CAM)", ln=True, align="C")
+        self.cell(0, 8, "MSME CREDIT & CASH-FLOW ASSESSMENT MEMO (CAM)", new_x="LMARGIN", new_y="NEXT", align="C")
         self.set_font("Helvetica", "", 9)
         self.set_text_color(100, 100, 100)
-        self.cell(0, 5, f"Generated on {datetime.now().strftime('%d %b %Y, %H:%M')} | Automated Cash-Flow Underwriting Engine", ln=True, align="C")
+        self.cell(0, 5, f"Generated on {datetime.now().strftime('%d %b %Y, %H:%M')} | Automated Cash-Flow Underwriting Engine", new_x="LMARGIN", new_y="NEXT", align="C")
         self.ln(4)
         self.set_draw_color(200, 200, 200)
         self.line(10, self.get_y(), 200, self.get_y())
@@ -31,7 +31,7 @@ def generate_cam_pdf(borrower_name, result, rev_shock, rate_hike, gst_summary=No
     pdf.set_fill_color(240, 244, 248)
     pdf.set_font("Helvetica", "B", 11)
     pdf.set_text_color(0, 0, 0)
-    pdf.cell(0, 8, clean_text(f"  1. BORROWER & UNDERWRITING VERDICT: {borrower_name.upper()}"), ln=True, fill=True)
+    pdf.cell(0, 8, clean_text(f"  1. BORROWER & UNDERWRITING VERDICT: {borrower_name.upper()}"), new_x="LMARGIN", new_y="NEXT", fill=True)
     pdf.ln(2)
 
     summary_rows = [
@@ -40,14 +40,16 @@ def generate_cam_pdf(borrower_name, result, rev_shock, rate_hike, gst_summary=No
         ("Recommended WC Limit:", f"INR {result['recommended_limit']:,.0f}  (24M Term @ 15% p.a. benchmark)"),
     ]
     for label, val in summary_rows:
+        pdf.set_x(10)
         pdf.set_font("Helvetica", "B", 10)
         pdf.cell(55, 6, clean_text(label))
         pdf.set_font("Helvetica", "", 10)
-        pdf.cell(0, 6, clean_text(val), ln=True)
+        pdf.cell(0, 6, clean_text(val), new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
 
+    pdf.set_x(10)
     pdf.set_font("Helvetica", "B", 11)
-    pdf.cell(0, 8, "  2. KEY CASH-FLOW & DEBT SERVICE METRICS (MONTHLY AVERAGES)", ln=True, fill=True)
+    pdf.cell(0, 8, "  2. KEY CASH-FLOW & DEBT SERVICE METRICS (MONTHLY AVERAGES)", new_x="LMARGIN", new_y="NEXT", fill=True)
     pdf.ln(2)
 
     metrics = [
@@ -60,48 +62,60 @@ def generate_cam_pdf(borrower_name, result, rev_shock, rate_hike, gst_summary=No
 
     pdf.set_font("Helvetica", "", 9)
     for m1, v1, m2, v2 in metrics:
+        pdf.set_x(10)
         pdf.cell(52, 6, clean_text(m1), border=1)
         pdf.set_font("Helvetica", "B", 9)
         pdf.cell(43, 6, clean_text(v1), border=1)
         pdf.set_font("Helvetica", "", 9)
         pdf.cell(55, 6, clean_text(m2), border=1)
         pdf.set_font("Helvetica", "B", 9)
-        pdf.cell(40, 6, clean_text(v2), border=1, ln=True)
+        pdf.cell(40, 6, clean_text(v2), border=1, new_x="LMARGIN", new_y="NEXT")
         pdf.set_font("Helvetica", "", 9)
     pdf.ln(4)
 
     if gst_summary:
+        pdf.set_x(10)
         pdf.set_font("Helvetica", "B", 11)
-        pdf.cell(0, 8, "  3. GSTR-3B TURNOVER VS. BANK CREDIT RECONCILIATION", ln=True, fill=True)
+        pdf.cell(0, 8, "  3. GSTR-3B TURNOVER VS. BANK CREDIT RECONCILIATION", new_x="LMARGIN", new_y="NEXT", fill=True)
         pdf.ln(2)
         pdf.set_font("Helvetica", "", 10)
-        pdf.cell(0, 6, clean_text(f"Reported 6-Month GSTR-3B Turnover : INR {gst_summary['total_gst']:,.2f}"), ln=True)
-        pdf.cell(0, 6, clean_text(f"Verified Bank Operating Credits   : INR {gst_summary['total_bank']:,.2f}"), ln=True)
-        pdf.cell(0, 6, clean_text(f"Bank-to-GST Realization Ratio     : {gst_summary['ratio']*100:.1f}%  |  Status: {gst_summary['status']}"), ln=True)
+        pdf.set_x(10)
+        pdf.cell(0, 6, clean_text(f"Reported 6-Month GSTR-3B Turnover : INR {gst_summary['total_gst']:,.2f}"), new_x="LMARGIN", new_y="NEXT")
+        pdf.set_x(10)
+        pdf.cell(0, 6, clean_text(f"Verified Bank Operating Credits   : INR {gst_summary['total_bank']:,.2f}"), new_x="LMARGIN", new_y="NEXT")
+        pdf.set_x(10)
+        pdf.cell(0, 6, clean_text(f"Bank-to-GST Realization Ratio     : {gst_summary['ratio']*100:.1f}%  |  Status: {gst_summary['status']}"), new_x="LMARGIN", new_y="NEXT")
         pdf.ln(4)
 
     sec_num = 4 if gst_summary else 3
+    pdf.set_x(10)
     pdf.set_font("Helvetica", "B", 11)
-    pdf.cell(0, 8, f"  {sec_num}. CREDIT STRENGTHS & POLICY REASON CODES", ln=True, fill=True)
+    pdf.cell(0, 8, f"  {sec_num}. CREDIT STRENGTHS & POLICY REASON CODES", new_x="LMARGIN", new_y="NEXT", fill=True)
     pdf.ln(2)
 
+    pdf.set_x(10)
     pdf.set_font("Helvetica", "B", 10)
-    pdf.cell(0, 6, "Key Credit Strengths:", ln=True)
+    pdf.cell(0, 6, "Key Credit Strengths:", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 9)
     if result["strengths"]:
         for s in result["strengths"]:
-            pdf.multi_cell(0, 5, clean_text(f"  [+] {s}"))
+            pdf.set_x(10)
+            pdf.multi_cell(190, 5, clean_text(f"  [+] {s}"))
     else:
-        pdf.cell(0, 5, "  - No material strengths identified.", ln=True)
+        pdf.set_x(10)
+        pdf.cell(0, 5, "  - No material strengths identified.", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(2)
 
+    pdf.set_x(10)
     pdf.set_font("Helvetica", "B", 10)
-    pdf.cell(0, 6, "Risk Flags, Mitigants & Rejection Reason Codes:", ln=True)
+    pdf.cell(0, 6, "Risk Flags, Mitigants & Rejection Reason Codes:", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 9)
     if result["reasons"]:
         for r in result["reasons"]:
-            pdf.multi_cell(0, 5, clean_text(f"  [!] {r}"))
+            pdf.set_x(10)
+            pdf.multi_cell(190, 5, clean_text(f"  [!] {r}"))
     else:
-        pdf.cell(0, 5, "  - None. Clean cash-flow conduct.", ln=True)
+        pdf.set_x(10)
+        pdf.cell(0, 5, "  - None. Clean cash-flow conduct.", new_x="LMARGIN", new_y="NEXT")
 
     return bytes(pdf.output())
