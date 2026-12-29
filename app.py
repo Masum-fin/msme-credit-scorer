@@ -11,6 +11,39 @@ st.set_page_config(
     page_icon="🏦",
     layout="wide",
 )
+st.markdown("""
+<style>
+    div[data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        padding: 16px 18px;
+        border-radius: 12px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    div[data-testid="stMetricLabel"] {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #475569;
+    }
+    div[data-testid="stMetricValue"] {
+        font-size: 1.55rem;
+        font-weight: 700;
+        color: #0F172A;
+    }
+    .stDownloadButton > button {
+        background-color: #1B4965;
+        color: white;
+        border-radius: 8px;
+        font-weight: 600;
+        border: none;
+        padding: 0.5rem 1.2rem;
+    }
+    .stDownloadButton > button:hover {
+        background-color: #13354A;
+        color: white;
+    }
+</style>
+""", unsafe_allow_html=True)
 
 # --- Header ---
 st.title("🏦 Automated MSME Credit & Cash-Flow Health Scorer")
@@ -173,26 +206,34 @@ with col_left:
         fig.add_trace(go.Scatter(x=m_df["Month"], y=stressed_series, name=f"Stressed Inflows (-{rev_shock}%)", mode="lines+markers", line=dict(color="#7B2CBF", width=2, dash="dash")))
 
     fig.add_trace(go.Scatter(x=m_df["Month"], y=m_df["EMI_Obligation"], name="Debt / EMI Service", mode="lines+markers", line=dict(color="#C73E1D", width=3)))
-    fig.update_layout(barmode="group", height=360, margin=dict(l=10, r=10, t=20, b=10), legend=dict(orientation="h", y=1.15))
+    fig.update_layout(barmode="group", height=360, margin=dict(l=10, r=10, t=20, b=10), legend=dict(orientation="h", y=1.15), plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
     st.plotly_chart(fig, use_container_width=True)
 
 with col_right:
-    st.subheader("Underwriting Pillar Breakdown")
-    sub_df = pd.DataFrame({
-        "Pillar": list(result["sub_scores"].keys()),
-        "Points": list(result["sub_scores"].values()),
-    })
-    fig2 = px.bar(
-        sub_df,
-        x="Points",
-        y="Pillar",
-        orientation="h",
-        text="Points",
-        color="Points",
-        color_continuous_scale="RdYlGn",
-    )
-    fig2.update_layout(height=360, margin=dict(l=10, r=10, t=20, b=10), showlegend=False, coloraxis_showscale=False)
+    st.subheader("Credit Health Risk Gauge")
+    gauge_color = "#16A34A" if score >= 75 else ("#D97706" if score >= 50 else "#DC2626")
+    fig2 = go.Figure(go.Indicator(
+        mode="gauge+number",
+        value=score,
+        number={"suffix": " / 100", "font": {"size": 32, "color": "#0F172A"}},
+        gauge={
+            "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#64748B"},
+            "bar": {"color": gauge_color},
+            "bgcolor": "white",
+            "borderwidth": 1,
+            "bordercolor": "#E2E8F0",
+            "steps": [
+                {"range": [0, 50], "color": "#FEE2E2"},
+                {"range": [50, 75], "color": "#FEF3C7"},
+                {"range": [75, 100], "color": "#DCFCE7"},
+            ],
+        },
+    ))
+    fig2.update_layout(height=230, margin=dict(l=20, r=20, t=20, b=10), paper_bgcolor="rgba(0,0,0,0)")
     st.plotly_chart(fig2, use_container_width=True)
+
+    for pillar, pts in result["sub_scores"].items():
+        st.caption(f"**{pillar}:** {pts} pts")
 
 # --- GST Reconciliation Summary Strip ---
 if gst_summary:
