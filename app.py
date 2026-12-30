@@ -533,13 +533,57 @@ with col_right:
 
 
 
-# --- GST Reconciliation Summary Strip ---
+# --- GST Reconciliation Summary Strip with Icon Badges ---
 if gst_summary:
     st.subheader("🧾 GSTR-3B Turnover vs. Bank Credit Cross-Check")
+
+    icon_gst_doc = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
+    icon_bank_check = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 12 2 2 4-4"/></svg>'
+    icon_ratio = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>'
+
     g1, g2, g3 = st.columns(3)
-    g1.metric("6-Month Reported GSTR-3B Sales", f"₹{gst_summary['total_gst']:,.0f}")
-    g2.metric("6-Month Verified Bank Credits", f"₹{gst_summary['total_bank']:,.0f}")
-    g3.metric("Bank-to-GST Realization Ratio", f"{gst_summary['ratio']*100:.1f}%", gst_summary["status"].split(":")[0])
+
+    render_kpi_card(
+        g1,
+        "6-Month Reported GSTR-3B Sales",
+        f"₹{gst_summary['total_gst']:,.0f}",
+        icon_gst_doc,
+        "rgba(99,102,241,0.18)",
+        "#818CF8",
+        "Filed Tax Returns",
+        "rgba(148,163,184,0.14)",
+        "#94A3B8",
+    )
+
+    render_kpi_card(
+        g2,
+        "6-Month Verified Bank Credits",
+        f"₹{gst_summary['total_bank']:,.0f}",
+        icon_bank_check,
+        "rgba(14,165,233,0.18)",
+        "#38BDF8",
+        "Operating Inflows",
+        "rgba(148,163,184,0.14)",
+        "#94A3B8",
+    )
+
+    gst_tag = gst_summary["status"].split(":")[0]
+    gst_bg = "rgba(34,197,94,0.16)" if gst_tag == "VERIFIED" else ("rgba(245,158,11,0.16)" if gst_tag == "WATCHLIST" else "rgba(239,68,68,0.16)")
+    gst_fg = "#4ADE80" if gst_tag == "VERIFIED" else ("#FBBF24" if gst_tag == "WATCHLIST" else "#F87171")
+    gst_prefix = "✓ " if gst_tag == "VERIFIED" else "⚠ "
+
+    render_kpi_card(
+        g3,
+        "Bank-to-GST Realization Ratio",
+        f"{gst_summary['ratio']*100:.1f}%",
+        icon_ratio,
+        gst_bg,
+        gst_fg,
+        f"{gst_prefix}{gst_tag}",
+        gst_bg,
+        gst_fg,
+    )
+
 
 st.divider()
 
