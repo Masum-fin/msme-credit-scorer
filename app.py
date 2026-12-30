@@ -1,4 +1,6 @@
 import streamlit as st
+import streamlit as st
+import streamlit.components.v1 as components
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -250,37 +252,81 @@ with col_left:
 with col_right:
     st.subheader("Credit Health Risk Gauge")
     prev_score = st.session_state.get("prev_credit_score", score)
-    gauge_color = "#22C55E" if score >= 75 else ("#F59E0B" if score >= 50 else "#EF4444")
-
-    fig2 = go.Figure(go.Indicator(
-        mode="gauge+number+delta",
-        value=score,
-        delta={"reference": prev_score, "increasing": {"color": "#22C55E"}, "decreasing": {"color": "#EF4444"}},
-        number={"suffix": " / 100", "font": {"size": 30, "color": "#F8FAFC"}},
-        gauge={
-            "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#94A3B8", "tickfont": {"color": "#94A3B8"}},
-            "bar": {"color": gauge_color},
-            "bgcolor": "rgba(255, 255, 255, 0.04)",
-            "borderwidth": 1,
-            "bordercolor": "rgba(255, 255, 255, 0.12)",
-            "steps": [
-                {"range": [0, 50], "color": "rgba(239, 68, 68, 0.22)"},
-                {"range": [50, 75], "color": "rgba(245, 158, 11, 0.22)"},
-                {"range": [75, 100], "color": "rgba(34, 197, 94, 0.22)"},
-            ],
-        },
-    ))
-    fig2.update_layout(
-        height=210,
-        margin=dict(l=20, r=20, t=15, b=5),
-        paper_bgcolor="rgba(0,0,0,0)",
-        font={"color": "#E2E8F0"},
-        uirevision="credit_gauge_constant",
-        transition={"duration": 650, "easing": "cubic-in-out"},
-    )
-    st.plotly_chart(fig2, use_container_width=True, key="credit_health_gauge")
+    delta_val = score - prev_score
     st.session_state["prev_credit_score"] = score
 
+    gauge_color = "#22C55E" if score >= 75 else ("#F59E0B" if score >= 50 else "#EF4444")
+    glow_color = "rgba(34, 197, 94, 0.45)" if score >= 75 else ("rgba(245, 158, 11, 0.45)" if score >= 50 else "rgba(239, 68, 68, 0.45)")
+    arc_length = 408.41
+    target_offset = arc_length * (1 - max(0, min(100, score)) / 100.0)
+
+    delta_html = ""
+    if delta_val > 0:
+        delta_html = f'<div style="color:#22C55E; font-size:14px; font-weight:700; margin-top:4px;">▲ +{delta_val} pts</div>'
+    elif delta_val < 0:
+        delta_html = f'<div style="color:#EF4444; font-size:14px; font-weight:700; margin-top:4px;">▼ {delta_val} pts</div>'
+
+    liquid_gauge_html = f"""
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:'Inter',sans-serif; padding-top:4px;">
+      <svg viewBox="0 0 320 185" width="100%" style="max-width:340px; overflow:visible;">
+        <defs>
+          <filter id="liquidGlow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Risk Zone Background Track -->
+        <path d="M 30 160 A 130 130 0 0 1 290 160" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="22" stroke-linecap="round"/>
+
+        <!-- Subtle Zone Markers (Red 0-50, Amber 50-75, Green 75-100) -->
+        <path d="M 30 160 A 130 130 0 0 1 160 30" fill="none" stroke="rgba(239,68,68,0.22)" stroke-width="22" stroke-dasharray="204.2 408.41"/>
+        <path d="M 160 30 A 130 130 0 0 1 251.9 68.1" fill="none" stroke="rgba(245,158,11,0.22)" stroke-width="22" stroke-dasharray="102.1 408.41"/>
+        <path d="M 251.9 68.1 A 130 130 0 0 1 290 160" fill="none" stroke="rgba(34,197,94,0.22)" stroke-width="22" stroke-dasharray="102.1 408.41"/>
+
+        <!-- Liquid Fill Progress Arc -->
+        <path id="liquidArc" d="M 30 160 A 130 130 0 0 1 290 160"
+              fill="none" stroke="{gauge_color}" stroke-width="22" stroke-linecap="round"
+              stroke-dasharray="{arc_length}" stroke-dashoffset="{arc_length}"
+              filter="url(#liquidGlow)"
+              style="transition: stroke-dashoffset 1.35s cubic-bezier(0.22, 1, 0.36, 1);" />
+
+        <!-- Scale Labels -->
+        <text x="14" y="165" fill="#94A3B8" font-size="11" font-weight="600">0</text>
+        <text x="153" y="14" fill="#94A3B8" font-size="11" font-weight="600">50</text>
+        <text x="296" y="165" fill="#94A3B8" font-size="11" font-weight="600">100</text>
+
+        <!-- Center Score Readout -->
+        <text id="scoreText" x="160" y="132" text-anchor="middle" fill="#F8FAFC" font-size="38" font-weight="800">0 / 100</text>
+      </svg>
+      {delta_html}
+    </div>
+    <script>
+      requestAnimationFrame(() => {{
+        setTimeout(() => {{
+          const arc = document.getElementById("liquidArc");
+          if (arc) arc.style.strokeDashoffset = "{target_offset}";
+        }}, 60);
+      }});
+
+      const targetScore = {score};
+      const duration = 1200;
+      const startTime = performance.now();
+      const scoreEl = document.getElementById("scoreText");
+      function animateCounter(now) {{
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(eased * targetScore);
+        if (scoreEl) scoreEl.textContent = current + " / 100";
+        if (progress < 1) requestAnimationFrame(animateCounter);
+      }}
+      requestAnimationFrame(animateCounter);
+    </script>
+    """
+    components.html(liquid_gauge_html, height=215)
 
     # Clean Glass Scorecard Pillar Attribution
     pillar_html = ""
