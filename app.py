@@ -133,6 +133,48 @@ st.markdown("""
         padding: 2px 8px;
         border-radius: 999px;
     }
+        /* Frosted Glass CAM Memo Decks */
+    .cam-deck {
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        padding: 20px 22px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        min-height: 230px;
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    }
+    .cam-deck:hover {
+        transform: translateY(-4px);
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(56, 189, 248, 0.45);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+    .cam-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .cam-title {
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: #F8FAFC;
+    }
+    .cam-list {
+        margin: 0;
+        padding-left: 18px;
+        color: #E2E8F0;
+        font-size: 0.90rem;
+        line-height: 1.65;
+    }
+    .cam-list li {
+        margin-bottom: 8px;
+    }
+
 
 </style>
 """, unsafe_allow_html=True)
@@ -591,21 +633,40 @@ st.divider()
 st.subheader("📋 Automated Credit Assessment Memo (CAM)")
 cam_col1, cam_col2 = st.columns(2)
 
+icon_check_badge = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+icon_warn_badge = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+
 with cam_col1:
-    st.markdown("**✅ Key Credit Strengths**")
-    if result["strengths"]:
-        for s in result["strengths"]:
-            st.markdown(f"- {s}")
-    else:
-        st.markdown("- *No material credit strengths identified.*")
+    strengths_items = "".join([f"<li>{s}</li>" for s in result["strengths"]]) if result["strengths"] else "<li style='color:#94A3B8; font-style:italic;'>No material strengths identified.</li>"
+    st.markdown(f"""
+    <div class="cam-deck">
+        <div class="cam-header">
+            <div class="kpi-icon-box" style="background:rgba(34,197,94,0.18); color:#4ADE80; width:34px; height:34px; min-width:34px;">
+                {icon_check_badge}
+            </div>
+            <div class="cam-title">Key Credit Strengths</div>
+        </div>
+        <ul class="cam-list">
+            {strengths_items}
+        </ul>
+    </div>
+    """, unsafe_allow_html=True)
 
 with cam_col2:
-    st.markdown("**⚠️ Risk Factors & Policy Reason Codes**")
-    if result["reasons"]:
-        for r in result["reasons"]:
-            st.markdown(f"- {r}")
-    else:
-        st.markdown("- *No adverse risk flags triggered.*")
+    reasons_items = "".join([f"<li>{r}</li>" for r in result["reasons"]]) if result["reasons"] else "<li style='color:#94A3B8; font-style:italic;'>No adverse risk flags triggered.</li>"
+    st.markdown(f"""
+    <div class="cam-deck">
+        <div class="cam-header">
+            <div class="kpi-icon-box" style="background:rgba(245,158,11,0.18); color:#FBBF24; width:34px; height:34px; min-width:34px;">
+                {icon_warn_badge}
+            </div>
+            <div class="cam-title">Risk Factors & Policy Reason Codes</div>
+        </div>
+        <ul class="cam-list">
+            {reasons_items}
+        </ul>
+    </div>
+    """, unsafe_allow_html=True)
 
 # Generate downloadable PDF CAM
 pdf_bytes = generate_cam_pdf(borrower_name, result, rev_shock, rate_hike, gst_summary=gst_summary)
