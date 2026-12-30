@@ -1,5 +1,4 @@
 import streamlit as st
-import streamlit as st
 import streamlit.components.v1 as components
 import pandas as pd
 import plotly.express as px
@@ -351,7 +350,7 @@ with col_right:
       requestAnimationFrame(animateCounter);
     </script>
     """
-    components.html(liquid_gauge_html, height=245)
+        components.html(liquid_gauge_html, height=245)
 
     # Clean Glass Scorecard Pillar Attribution
     pillar_html = ""
