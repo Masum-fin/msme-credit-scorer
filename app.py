@@ -1,5 +1,6 @@
 import streamlit as st
 import streamlit.components.v1 as components
+import json
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -235,18 +236,110 @@ col_left, col_right = st.columns([3, 2])
 
 with col_left:
     st.subheader("Monthly Cash-Flow & Debt Service Trajectory")
-    fig = go.Figure()
-    fig.add_trace(go.Bar(x=m_df["Month"], y=m_df["Operating_Inflow"], name="Bank Operating Inflows", marker_color="#2E86AB"))
-    if enable_gst:
-        fig.add_trace(go.Bar(x=m_df["Month"], y=m_df["GSTR3B_Turnover"], name="Reported GSTR-3B Sales", marker_color="#6C757D"))
-    fig.add_trace(go.Bar(x=m_df["Month"], y=m_df["Operating_Outflow"], name="Operating Outflows", marker_color="#F18F01"))
-    if rev_shock > 0:
-        stressed_series = m_df["Operating_Inflow"] * (1 - rev_shock / 100.0)
-        fig.add_trace(go.Scatter(x=m_df["Month"], y=stressed_series, name=f"Stressed Inflows (-{rev_shock}%)", mode="lines+markers", line=dict(color="#7B2CBF", width=2, dash="dash")))
 
-    fig.add_trace(go.Scatter(x=m_df["Month"], y=m_df["EMI_Obligation"], name="Debt / EMI Service", mode="lines+markers", line=dict(color="#C73E1D", width=3)))
-    fig.update_layout(barmode="group", height=360, margin=dict(l=10, r=10, t=20, b=10), legend=dict(orientation="h", y=1.15), plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
-    st.plotly_chart(fig, use_container_width=True)
+    months_json = json.dumps(m_df["Month"].tolist())
+    inflows_json = json.dumps(m_df["Operating_Inflow"].round(0).tolist())
+    outflows_json = json.dumps(m_df["Operating_Outflow"].round(0).tolist())
+    emi_json = json.dumps(m_df["EMI_Obligation"].round(0).tolist())
+    zeros_json = json.dumps([0] * len(m_df))
+
+    gst_json = json.dumps(m_df["GSTR3B_Turnover"].round(0).tolist()) if enable_gst else "null"
+    stressed_json = json.dumps((m_df["Operating_Inflow"] * (1 - rev_shock / 100.0)).round(0).tolist()) if rev_shock > 0 else "null"
+
+    animated_chart_html = f"""
+    <script src="https://plot.ly"></script>
+    <style>
+      .chart-deck {{
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        padding: 14px 14px 8px 14px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      }}
+      .chart-deck:hover {{
+        transform: translateY(-3px);
+        border-color: rgba(56, 189, 248, 0.45);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      }}
+    </style>
+    <div style="padding: 4px;">
+      <div class="chart-deck">
+        <div id="cashflowChart" style="width:100%; height:415px;"></div>
+      </div>
+    </div>
+    <script>
+      const months = {months_json};
+      const inflows = {inflows_json};
+      const outflows = {outflows_json};
+      const emi = {emi_json};
+      const zeros = {zeros_json};
+      const gst = {gst_json};
+      const stressed = {stressed_json};
+
+      const initialTraces = [
+        {{ x: months, y: zeros, name: "Bank Operating Inflows", type: "bar", marker: {{ color: "#2E86AB", borderRadius: 4 }} }}
+      ];
+      const targetData = [{{ y: inflows }}];
+
+      if (gst !== null) {{
+        initialTraces.push({{ x: months, y: zeros, name: "Reported GSTR-3B Sales", type: "bar", marker: {{ color: "#64748B" }} }});
+        targetData.push({{ y: gst }});
+      }}
+
+      initialTraces.push({{ x: months, y: zeros, name: "Operating Outflows", type: "bar", marker: {{ color: "#F59E0B" }} }});
+      targetData.push({{ y: outflows }});
+
+      if (stressed !== null) {{
+        initialTraces.push({{
+          x: months, y: stressed, name: "Stressed Inflows (-{rev_shock}%)",
+          type: "scatter", mode: "lines+markers",
+          line: {{ color: "#A855F7", width: 2.5, dash: "dash" }}
+        }});
+        targetData.push({{ y: stressed }});
+      }}
+
+      initialTraces.push({{
+        x: months, y: emi, name: "Debt / EMI Service",
+        type: "scatter", mode: "lines+markers",
+        line: {{ color: "#EF4444", width: 3 }}, marker: {{ size: 7 }}
+      }});
+      targetData.push({{ y: emi }});
+
+      const maxVal = Math.max(...inflows, ...(gst || [0]), ...outflows) * 1.15;
+
+      const layout = {{
+        barmode: "group",
+        bargap: 0.22,
+        bargroupgap: 0.08,
+        margin: {{ l: 45, r: 15, t: 45, b: 35 }},
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "rgba(0,0,0,0)",
+        font: {{ color: "#CBD5E1", family: "Inter, sans-serif", size: 12 }},
+        xaxis: {{ showgrid: false, tickfont: {{ color: "#94A3B8" }} }},
+        yaxis: {{
+          range: [0, maxVal],
+          gridcolor: "rgba(255,255,255,0.08)",
+          zerolinecolor: "rgba(255,255,255,0.15)",
+          tickfont: {{ color: "#94A3B8" }}
+        }},
+        legend: {{ orientation: "h", y: 1.16, x: 0, font: {{ color: "#E2E8F0", size: 11 }} }}
+      }};
+
+      Plotly.newPlot("cashflowChart", initialTraces, layout, {{ displayModeBar: false, responsive: true }}).then(() => {{
+        requestAnimationFrame(() => {{
+          Plotly.animate("cashflowChart", {{ data: targetData }}, {{
+            transition: {{ duration: 950, easing: "cubic-out" }},
+            frame: {{ duration: 950, redraw: false }}
+          }});
+        }});
+      }});
+    </script>
+    """
+    components.html(animated_chart_html, height=455)
+
 
 with col_right:
     st.subheader("Credit Health Risk Gauge")
