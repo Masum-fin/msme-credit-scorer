@@ -255,17 +255,16 @@ with col_right:
     st.session_state["prev_credit_score"] = score
 
     gauge_color = "#22C55E" if score >= 75 else ("#F59E0B" if score >= 50 else "#EF4444")
-    glow_color = "rgba(34, 197, 94, 0.45)" if score >= 75 else ("rgba(245, 158, 11, 0.45)" if score >= 50 else "rgba(239, 68, 68, 0.45)")
     arc_length = 408.41
     target_offset = arc_length * (1 - max(0, min(100, score)) / 100.0)
 
     delta_html = ""
     if delta_val > 0:
-        delta_html = f'<div style="color:#22C55E; font-size:14px; font-weight:700; margin-top:4px;">▲ +{delta_val} pts</div>'
+        delta_html = f'<div style="color:#22C55E; font-size:14px; font-weight:700; margin-top:2px;">▲ +{delta_val} pts</div>'
     elif delta_val < 0:
-        delta_html = f'<div style="color:#EF4444; font-size:14px; font-weight:700; margin-top:4px;">▼ {delta_val} pts</div>'
+        delta_html = f'<div style="color:#EF4444; font-size:14px; font-weight:700; margin-top:2px;">▼ {delta_val} pts</div>'
 
-        liquid_gauge_html = f"""
+    liquid_gauge_html = f"""
     <style>
       .gauge-deck {{
         background: rgba(255, 255, 255, 0.04);
@@ -301,28 +300,18 @@ with col_right:
               </feMerge>
             </filter>
           </defs>
-
-          <!-- Risk Zone Background Track -->
           <path d="M 60 175 A 130 130 0 0 1 320 175" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="22" stroke-linecap="round"/>
-
-          <!-- Subtle Zone Markers (Red 0-50, Amber 50-75, Green 75-100) -->
           <path d="M 60 175 A 130 130 0 0 1 190 45" fill="none" stroke="rgba(239,68,68,0.22)" stroke-width="22" stroke-dasharray="204.2 408.41"/>
           <path d="M 190 45 A 130 130 0 0 1 281.9 83.1" fill="none" stroke="rgba(245,158,11,0.22)" stroke-width="22" stroke-dasharray="102.1 408.41"/>
           <path d="M 281.9 83.1 A 130 130 0 0 1 320 175" fill="none" stroke="rgba(34,197,94,0.22)" stroke-width="22" stroke-dasharray="102.1 408.41"/>
-
-          <!-- Liquid Fill Progress Arc -->
           <path id="liquidArc" d="M 60 175 A 130 130 0 0 1 320 175"
                 fill="none" stroke="{gauge_color}" stroke-width="22" stroke-linecap="round"
                 stroke-dasharray="{arc_length}" stroke-dashoffset="{arc_length}"
                 filter="url(#liquidGlow)"
                 style="transition: stroke-dashoffset 1.35s cubic-bezier(0.22, 1, 0.36, 1);" />
-
-          <!-- Cleanly Spaced Outer Scale Labels -->
           <text x="36" y="180" text-anchor="end" fill="#94A3B8" font-size="13" font-weight="600">0</text>
           <text x="190" y="20" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="600">50</text>
           <text x="344" y="180" text-anchor="start" fill="#94A3B8" font-size="13" font-weight="600">100</text>
-
-          <!-- Center Score Readout -->
           <text id="scoreText" x="190" y="148" text-anchor="middle" fill="#F8FAFC" font-size="40" font-weight="800">0 / 100</text>
         </svg>
         {delta_html}
@@ -335,7 +324,6 @@ with col_right:
           if (arc) arc.style.strokeDashoffset = "{target_offset}";
         }}, 60);
       }});
-
       const targetScore = {score};
       const duration = 1200;
       const startTime = performance.now();
@@ -350,9 +338,8 @@ with col_right:
       requestAnimationFrame(animateCounter);
     </script>
     """
-        components.html(liquid_gauge_html, height=245)
+    components.html(liquid_gauge_html, height=245)
 
-    # Clean Glass Scorecard Pillar Attribution
     pillar_html = ""
     for pillar, pts in result["sub_scores"].items():
         badge_color = "#EF4444" if pts < 0 else ("#22C55E" if pts >= 15 else "#F59E0B")
@@ -363,6 +350,7 @@ with col_right:
         </div>
         """
     st.markdown(pillar_html, unsafe_allow_html=True)
+
 
 
 # --- GST Reconciliation Summary Strip ---
