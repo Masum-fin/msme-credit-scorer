@@ -10,7 +10,7 @@ from pdf_report import generate_cam_pdf
 
 st.set_page_config(
     page_title="MSME Credit & Cash-Flow Health Scorer",
-    page_icon="🏦",
+    page_icon="💠",
     layout="wide",
 )
 st.markdown("""
