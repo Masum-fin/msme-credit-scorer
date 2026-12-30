@@ -254,14 +254,71 @@ if enable_gst:
         "status": gst_status,
     }
 
-# --- Decision Banner ---
+# --- Two-Deck Borrower Profile & Underwriting Decision Strip ---
 score = result["score"]
-if score >= 75:
-    st.success(f"**Borrower:** {borrower_name} | **Underwriting Decision:** {result['decision']}")
-elif score >= 50:
-    st.warning(f"**Borrower:** {borrower_name} | **Underwriting Decision:** {result['decision']}")
+if " — " in result["decision"]:
+    verdict_badge, verdict_detail = result["decision"].split(" — ", 1)
 else:
-    st.error(f"**Borrower:** {borrower_name} | **Underwriting Decision:** {result['decision']}")
+    verdict_badge, verdict_detail = result["decision"], ""
+
+# Pull primary reason or top strength as executive rationale
+if result["reasons"]:
+    primary_rationale = result["reasons"][0]
+elif result["strengths"]:
+    primary_rationale = result["strengths"][0]
+else:
+    primary_rationale = "Evaluated across 6-month operating cash flows and debt obligations."
+
+if score >= 75:
+    dec_bg, dec_fg, dec_border = "rgba(34,197,94,0.16)", "#22C55E", "rgba(34,197,94,0.45)"
+elif score >= 50:
+    dec_bg, dec_fg, dec_border = "rgba(245,158,11,0.16)", "#F59E0B", "rgba(245,158,11,0.45)"
+else:
+    dec_bg, dec_fg, dec_border = "rgba(239,68,68,0.16)", "#EF4444", "rgba(239,68,68,0.45)"
+
+icon_building = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>'
+icon_gavel = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+
+b_col1, b_col2 = st.columns([1.15, 1.85])
+
+with b_col1:
+    st.markdown(f"""
+    <div class="kpi-deck" style="min-height: 118px;">
+        <div class="kpi-icon-box" style="background:rgba(99,102,241,0.18); color:#818CF8; width:42px; height:42px; min-width:42px;">
+            {icon_building}
+        </div>
+        <div>
+            <div class="kpi-label">Borrower Entity Under Review</div>
+            <div style="font-size:1.18rem; font-weight:700; color:var(--text-color); line-height:1.3; margin-bottom:6px;">
+                {borrower_name}
+            </div>
+            <div class="kpi-badge" style="background:rgba(148,163,184,0.16); color:#64748B;">
+                {len(m_df)}-Month Cash-Flow Audit • {result['risk_tier']}
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with b_col2:
+    st.markdown(f"""
+    <div class="kpi-deck" style="min-height: 118px; border-left: 4px solid {dec_border};">
+        <div class="kpi-icon-box" style="background:{dec_bg}; color:{dec_fg}; width:42px; height:42px; min-width:42px;">
+            {icon_gavel}
+        </div>
+        <div>
+            <div class="kpi-label">Underwriting Verdict & Primary Rationale</div>
+            <div style="font-size:1.12rem; font-weight:800; color:{dec_fg}; line-height:1.25; margin-bottom:5px;">
+                {verdict_badge} <span style="font-weight:600; font-size:0.95rem; color:var(--text-color); opacity:0.9;">— {verdict_detail}</span>
+            </div>
+            <div style="font-size:0.86rem; color:var(--text-color); opacity:0.82; line-height:1.4;">
+                <strong>Key Driver:</strong> {primary_rationale}
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
+
 
 # --- Top KPI Row with Rounded Icon Badges ---
 def render_kpi_card(col, title, value, svg_icon, icon_bg, icon_color, badge_text="", badge_bg="rgba(34,197,94,0.16)", badge_color="#4ADE80"):
