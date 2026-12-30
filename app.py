@@ -470,7 +470,7 @@ with col_right:
               </feMerge>
             </filter>
           </defs>
-          <path d="M 60 175 A 130 130 0 0 1 320 175" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="22" stroke-linecap="round"/>
+          <path d="M 60 175 A 130 130 0 0 1 320 175" fill="none" stroke="rgba(128, 128, 128, 0.08)" stroke-width="22" stroke-linecap="round"/>
           <path d="M 60 175 A 130 130 0 0 1 190 45" fill="none" stroke="rgba(239,68,68,0.22)" stroke-width="22" stroke-dasharray="204.2 408.41"/>
           <path d="M 190 45 A 130 130 0 0 1 281.9 83.1" fill="none" stroke="rgba(245,158,11,0.22)" stroke-width="22" stroke-dasharray="102.1 408.41"/>
           <path d="M 281.9 83.1 A 130 130 0 0 1 320 175" fill="none" stroke="rgba(34,197,94,0.22)" stroke-width="22" stroke-dasharray="102.1 408.41"/>
@@ -479,10 +479,11 @@ with col_right:
                 stroke-dasharray="{arc_length}" stroke-dashoffset="{arc_length}"
                 filter="url(#liquidGlow)"
                 style="transition: stroke-dashoffset 1.35s cubic-bezier(0.22, 1, 0.36, 1);" />
-          <text x="36" y="180" text-anchor="end" fill="#94A3B8" font-size="13" font-weight="600">0</text>
-          <text x="190" y="20" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="600">50</text>
-          <text x="344" y="180" text-anchor="start" fill="#94A3B8" font-size="13" font-weight="600">100</text>
-          <text id="scoreText" x="190" y="148" text-anchor="middle" fill="#F8FAFC" font-size="40" font-weight="800">0 / 100</text>
+          <text x="36" y="180" text-anchor="end" fill="#64748B" font-size="13" font-weight="600">0</text>
+          <text x="190" y="20" text-anchor="middle" fill="#64748B" font-size="13" font-weight="600">50</text>
+          <text x="344" y="180" text-anchor="start" fill="#64748B" font-size="13" font-weight="600">100</text>
+          <text id="scoreText" x="190" y="148" text-anchor="middle" fill="#0284C7" font-size="40" font-weight="800">0 / 100</text>
+
         </svg>
         {delta_html}
       </div>
