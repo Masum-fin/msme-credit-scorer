@@ -482,7 +482,7 @@ with col_right:
           <text x="36" y="180" text-anchor="end" fill="#64748B" font-size="13" font-weight="600">0</text>
           <text x="190" y="20" text-anchor="middle" fill="#64748B" font-size="13" font-weight="600">50</text>
           <text x="344" y="180" text-anchor="start" fill="#64748B" font-size="13" font-weight="600">100</text>
-          <text id="scoreText" x="190" y="148" text-anchor="middle" fill="#0284C7" font-size="40" font-weight="800">0 / 100</text>
+          <text id="scoreText" x="190" y="148" text-anchor="middle" fill="{gauge_color}" font-size="40" font-weight="800">0 / 100</text>
 
         </svg>
         {delta_html}
