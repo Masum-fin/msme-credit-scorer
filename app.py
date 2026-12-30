@@ -13,7 +13,7 @@ st.set_page_config(
 )
 st.markdown("""
 <style>
-    /* Frosted Glass KPI Metric Cards */
+        /* Frosted Glass KPI Metric Cards + Hover Pop-Out */
     div[data-testid="stMetric"] {
         background: rgba(255, 255, 255, 0.04);
         backdrop-filter: blur(12px);
@@ -22,7 +22,16 @@ st.markdown("""
         padding: 16px 18px;
         border-radius: 12px;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+        cursor: default;
     }
+    div[data-testid="stMetric"]:hover {
+        transform: translateY(-4px) scale(1.015);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(56, 189, 248, 0.45);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+
     div[data-testid="stMetricLabel"] p,
     div[data-testid="stMetricLabel"] {
         font-size: 0.85rem !important;
@@ -49,6 +58,27 @@ st.markdown("""
         background: linear-gradient(135deg, #0369A1 0%, #1E40AF 100%);
         border-color: rgba(255, 255, 255, 0.3);
     }
+        /* Scorecard Pillar Rows + Hover Pop-Out */
+    .pillar-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 7px 12px;
+        border-radius: 8px;
+        margin-bottom: 6px;
+        font-size: 0.84rem;
+        transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        cursor: default;
+    }
+    .pillar-card:hover {
+        transform: translateX(4px) translateY(-2px);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(56, 189, 248, 0.45);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -250,9 +280,7 @@ with col_right:
     for pillar, pts in result["sub_scores"].items():
         badge_color = "#EF4444" if pts < 0 else ("#22C55E" if pts >= 15 else "#F59E0B")
         pillar_html += f"""
-        <div style="display:flex; justify-content:space-between; align-items:center;
-                    background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08);
-                    padding:6px 12px; border-radius:6px; margin-bottom:5px; font-size:0.84rem;">
+        <div class="pillar-card">
             <span style="color:#CBD5E1;">{pillar}</span>
             <span style="font-weight:700; color:{badge_color};">{pts} pts</span>
         </div>
