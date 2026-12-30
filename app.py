@@ -247,7 +247,7 @@ with col_left:
     stressed_json = json.dumps((m_df["Operating_Inflow"] * (1 - rev_shock / 100.0)).round(0).tolist()) if rev_shock > 0 else "null"
 
     animated_chart_html = f"""
-    <script src="https://plot.ly"></script>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
     <style>
       .chart-deck {{
         background: rgba(255, 255, 255, 0.04);
