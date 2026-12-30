@@ -80,6 +80,59 @@ st.markdown("""
         border-color: rgba(56, 189, 248, 0.45);
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
     }
+    /* Custom Frosted Glass KPI Deck with Icon Badge */
+    .kpi-deck {
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        padding: 16px 16px;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        min-height: 112px;
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+        cursor: default;
+    }
+    .kpi-deck:hover {
+        transform: translateY(-4px) scale(1.015);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(56, 189, 248, 0.45);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+    .kpi-icon-box {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 2px;
+    }
+    .kpi-label {
+        font-size: 0.80rem;
+        font-weight: 600;
+        color: #CBD5E1;
+        margin-bottom: 4px;
+        line-height: 1.2;
+    }
+    .kpi-value {
+        font-size: 1.48rem;
+        font-weight: 700;
+        color: #F8FAFC;
+        line-height: 1.2;
+        margin-bottom: 6px;
+    }
+    .kpi-badge {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+    }
 
 </style>
 """, unsafe_allow_html=True)
@@ -221,13 +274,47 @@ elif score >= 50:
 else:
     st.error(f"**Borrower:** {borrower_name} | **Underwriting Decision:** {result['decision']}")
 
-# --- Top KPI Row ---
+# --- Top KPI Row with Rounded Icon Badges ---
+def render_kpi_card(col, title, value, svg_icon, icon_bg, icon_color, badge_text="", badge_bg="rgba(34,197,94,0.16)", badge_color="#4ADE80"):
+    badge_html = f'<div class="kpi-badge" style="background:{badge_bg}; color:{badge_color};">{badge_text}</div>' if badge_text else ""
+    col.markdown(f"""
+    <div class="kpi-deck">
+        <div class="kpi-icon-box" style="background:{icon_bg}; color:{icon_color};">
+            {svg_icon}
+        </div>
+        <div>
+            <div class="kpi-label">{title}</div>
+            <div class="kpi-value">{value}</div>
+            {badge_html}
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+icon_shield = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
+icon_pulse = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>'
+icon_bank = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>'
+icon_alert = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+icon_limit = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>'
+
 c1, c2, c3, c4, c5 = st.columns(5)
-c1.metric("Credit Health Score", f"{score} / 100", result["risk_tier"])
-c2.metric("Cash-Flow DSCR", f"{kpis['dscr']:.2f}x", f"Stressed: {kpis['stressed_dscr']:.2f}x")
-c3.metric("Avg Monthly Balance", f"₹{kpis['amb']:,.0f}")
-c4.metric("Cheque / ECS Bounces", f"{kpis['bounce_count']}", "Red Flag" if kpis["bounce_count"] > 0 else "Clean", delta_color="inverse")
-c5.metric("Recommended WC Limit", f"₹{result['recommended_limit']:,.0f}")
+
+tier_bg = "rgba(34,197,94,0.16)" if score >= 75 else ("rgba(245,158,11,0.16)" if score >= 50 else "rgba(239,68,68,0.16)")
+tier_fg = "#4ADE80" if score >= 75 else ("#FBBF24" if score >= 50 else "#F87171")
+render_kpi_card(c1, "Credit Health Score", f"{score} / 100", icon_shield, "rgba(99,102,241,0.18)", "#818CF8", f"↑ {result['risk_tier']}", tier_bg, tier_fg)
+
+dscr_bg = "rgba(34,197,94,0.16)" if kpis["stressed_dscr"] >= 1.25 else "rgba(239,68,68,0.16)"
+dscr_fg = "#4ADE80" if kpis["stressed_dscr"] >= 1.25 else "#F87171"
+render_kpi_card(c2, "Cash-Flow DSCR", f"{kpis['dscr']:.2f}x", icon_pulse, "rgba(14,165,233,0.18)", "#38BDF8", f"Stressed: {kpis['stressed_dscr']:.2f}x", dscr_bg, dscr_fg)
+
+render_kpi_card(c3, "Avg Monthly Balance", f"₹{kpis['amb']:,.0f}", icon_bank, "rgba(16,185,129,0.18)", "#34D399", "6M Closing Avg", "rgba(148,163,184,0.14)", "#94A3B8")
+
+b_bg = "rgba(239,68,68,0.16)" if kpis["bounce_count"] > 0 else "rgba(34,197,94,0.16)"
+b_fg = "#F87171" if kpis["bounce_count"] > 0 else "#4ADE80"
+b_txt = "⚠ Red Flag" if kpis["bounce_count"] > 0 else "✓ Clean"
+render_kpi_card(c4, "Cheque / ECS Bounces", f"{kpis['bounce_count']}", icon_alert, "rgba(244,63,94,0.18)", "#FB7185", b_txt, b_bg, b_fg)
+
+render_kpi_card(c5, "Recommended WC Limit", f"₹{result['recommended_limit']:,.0f}", icon_limit, "rgba(245,158,11,0.18)", "#FBBF24", "24M @ 15% Cap", "rgba(245,158,11,0.14)", "#FBBF24")
+
 
 st.divider()
 
