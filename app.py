@@ -249,10 +249,13 @@ with col_left:
 
 with col_right:
     st.subheader("Credit Health Risk Gauge")
+    prev_score = st.session_state.get("prev_credit_score", score)
     gauge_color = "#22C55E" if score >= 75 else ("#F59E0B" if score >= 50 else "#EF4444")
+
     fig2 = go.Figure(go.Indicator(
-        mode="gauge+number",
+        mode="gauge+number+delta",
         value=score,
+        delta={"reference": prev_score, "increasing": {"color": "#22C55E"}, "decreasing": {"color": "#EF4444"}},
         number={"suffix": " / 100", "font": {"size": 30, "color": "#F8FAFC"}},
         gauge={
             "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#94A3B8", "tickfont": {"color": "#94A3B8"}},
@@ -272,8 +275,12 @@ with col_right:
         margin=dict(l=20, r=20, t=15, b=5),
         paper_bgcolor="rgba(0,0,0,0)",
         font={"color": "#E2E8F0"},
+        uirevision="credit_gauge_constant",
+        transition={"duration": 650, "easing": "cubic-in-out"},
     )
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, use_container_width=True, key="credit_health_gauge")
+    st.session_state["prev_credit_score"] = score
+
 
     # Clean Glass Scorecard Pillar Attribution
     pillar_html = ""
