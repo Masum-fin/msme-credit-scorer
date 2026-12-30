@@ -669,6 +669,7 @@ with cam_col2:
     """, unsafe_allow_html=True)
 
 # Generate downloadable PDF CAM
+st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
 pdf_bytes = generate_cam_pdf(borrower_name, result, rev_shock, rate_hike, gst_summary=gst_summary)
 st.download_button(
     label="📄 Download Bank-Grade Credit Assessment Memo (PDF)",
