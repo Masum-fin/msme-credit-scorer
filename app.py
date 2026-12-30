@@ -128,7 +128,35 @@ st.markdown("""
 
 
 # --- Header ---
-st.title("🏦 Automated MSME Credit & Cash-Flow Health Scorer")
+st.markdown("""
+<div style="display:flex; align-items:center; gap:16px; margin-bottom:6px; padding-top:4px;">
+    <div style="width:52px; height:52px; min-width:52px; border-radius:14px;
+                background: linear-gradient(135deg, rgba(14,165,233,0.22) 0%, rgba(99,102,241,0.25) 100%);
+                border: 1px solid rgba(56,189,248,0.40);
+                box-shadow: 0 6px 18px rgba(14,165,233,0.18);
+                display:flex; align-items:center; justify-content:center;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#brandGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <defs>
+                <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38BDF8"/>
+                    <stop offset="100%" stop-color="#818CF8"/>
+                </linearGradient>
+            </defs>
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="7.5 12.5 10.5 12.5 12 9 13.8 15 15.2 12.5 17 12.5"/>
+        </svg>
+    </div>
+    <div>
+        <div style="font-size:0.74rem; font-weight:700; letter-spacing:0.09em; text-transform:uppercase; color:#38BDF8; margin-bottom:2px;">
+            INSTITUTIONAL CASH-FLOW UNDERWRITING ENGINE
+        </div>
+        <div style="font-size:2.05rem; font-weight:800; color:var(--text-color); line-height:1.15; letter-spacing:-0.02em;">
+            Automated MSME Credit &amp; Cash-Flow Health Scorer
+        </div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
 st.caption(
     "Cash-Flow Underwriting Engine, GST Reconciliation & PDF Credit Memo Generator | Built by Masum Hassan Khan"
 )
