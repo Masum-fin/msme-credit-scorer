@@ -15,92 +15,30 @@ st.set_page_config(
 )
 st.markdown("""
 <style>
-        /* Frosted Glass KPI Metric Cards + Hover Pop-Out */
-    div[data-testid="stMetric"] {
-        background: rgba(255, 255, 255, 0.04);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        padding: 16px 18px;
+    /* Adaptive Glass Cards (Works in both Light & Dark Mode) */
+    .kpi-deck, .cam-deck {
+        background-color: var(--secondary-background-color);
+        border: 1px solid rgba(128, 128, 128, 0.22);
         border-radius: 12px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
         cursor: default;
     }
-    div[data-testid="stMetric"]:hover {
-        transform: translateY(-4px) scale(1.015);
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(56, 189, 248, 0.45);
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-    }
-
-    div[data-testid="stMetricLabel"] p,
-    div[data-testid="stMetricLabel"] {
-        font-size: 0.85rem !important;
-        font-weight: 600 !important;
-        color: #CBD5E1 !important;
-    }
-    div[data-testid="stMetricValue"] div,
-    div[data-testid="stMetricValue"] {
-        font-size: 1.55rem !important;
-        font-weight: 700 !important;
-        color: #F8FAFC !important;
-    }
-    /* Sleek FinTech Download Buttons */
-    .stDownloadButton > button {
-        background: linear-gradient(135deg, #0284C7 0%, #1D4ED8 100%);
-        color: #FFFFFF !important;
-        border-radius: 8px;
-        font-weight: 600;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        padding: 0.55rem 1.25rem;
-        transition: all 0.2s ease;
-    }
-    .stDownloadButton > button:hover {
-        background: linear-gradient(135deg, #0369A1 0%, #1E40AF 100%);
-        border-color: rgba(255, 255, 255, 0.3);
-    }
-        /* Scorecard Pillar Rows + Hover Pop-Out */
-    .pillar-card {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        padding: 7px 12px;
-        border-radius: 8px;
-        margin-bottom: 6px;
-        font-size: 0.84rem;
-        transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-        cursor: default;
-    }
-    .pillar-card:hover {
-        transform: translateX(4px) translateY(-2px);
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(56, 189, 248, 0.45);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-    }
-    /* Custom Frosted Glass KPI Deck with Icon Badge */
     .kpi-deck {
-        background: rgba(255, 255, 255, 0.04);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        padding: 16px 16px;
-        border-radius: 12px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        padding: 16px;
         display: flex;
         align-items: flex-start;
         gap: 13px;
         min-height: 112px;
-        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
-        cursor: default;
     }
-    .kpi-deck:hover {
-        transform: translateY(-4px) scale(1.015);
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(56, 189, 248, 0.45);
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    .cam-deck {
+        padding: 20px 22px;
+        min-height: 230px;
+    }
+    .kpi-deck:hover, .cam-deck:hover {
+        transform: translateY(-4px) scale(1.01);
+        border-color: #0284C7;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
     }
     .kpi-icon-box {
         width: 38px;
@@ -115,41 +53,24 @@ st.markdown("""
     .kpi-label {
         font-size: 0.80rem;
         font-weight: 600;
-        color: #CBD5E1;
+        color: var(--text-color);
+        opacity: 0.72;
         margin-bottom: 4px;
         line-height: 1.2;
     }
     .kpi-value {
         font-size: 1.48rem;
         font-weight: 700;
-        color: #F8FAFC;
+        color: var(--text-color);
         line-height: 1.2;
         margin-bottom: 6px;
     }
     .kpi-badge {
         display: inline-block;
         font-size: 0.75rem;
-        font-weight: 600;
+        font-weight: 700;
         padding: 2px 8px;
         border-radius: 999px;
-    }
-        /* Frosted Glass CAM Memo Decks */
-    .cam-deck {
-        background: rgba(255, 255, 255, 0.04);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 12px;
-        padding: 20px 22px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-        min-height: 230px;
-        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
-    }
-    .cam-deck:hover {
-        transform: translateY(-4px);
-        background: rgba(255, 255, 255, 0.07);
-        border-color: rgba(56, 189, 248, 0.45);
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     }
     .cam-header {
         display: flex;
@@ -157,26 +78,52 @@ st.markdown("""
         gap: 10px;
         margin-bottom: 14px;
         padding-bottom: 10px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid rgba(128, 128, 128, 0.20);
     }
     .cam-title {
         font-size: 1.02rem;
         font-weight: 700;
-        color: #F8FAFC;
+        color: var(--text-color);
     }
     .cam-list {
         margin: 0;
         padding-left: 18px;
-        color: #E2E8F0;
+        color: var(--text-color);
+        opacity: 0.90;
         font-size: 0.90rem;
         line-height: 1.65;
     }
     .cam-list li {
         margin-bottom: 8px;
     }
-
-
+    .pillar-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: var(--secondary-background-color);
+        border: 1px solid rgba(128, 128, 128, 0.20);
+        padding: 7px 12px;
+        border-radius: 8px;
+        margin-bottom: 6px;
+        font-size: 0.84rem;
+        color: var(--text-color);
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .pillar-card:hover {
+        transform: translateX(4px) translateY(-2px);
+        border-color: #0284C7;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+    }
+    .stDownloadButton > button {
+        background: linear-gradient(135deg, #0284C7 0%, #1D4ED8 100%);
+        color: #FFFFFF !important;
+        border-radius: 8px;
+        font-weight: 600;
+        border: none;
+        padding: 0.55rem 1.25rem;
+    }
 </style>
+
 """, unsafe_allow_html=True)
 
 
@@ -446,15 +393,16 @@ with col_left:
         margin: {{ l: 45, r: 15, t: 45, b: 35 }},
         paper_bgcolor: "rgba(0,0,0,0)",
         plot_bgcolor: "rgba(0,0,0,0)",
-        font: {{ color: "#CBD5E1", family: "Inter, sans-serif", size: 12 }},
-        xaxis: {{ showgrid: false, tickfont: {{ color: "#94A3B8" }} }},
+                font: {{ color: "#64748B", family: "Inter, sans-serif", size: 12 }},
+        xaxis: {{ showgrid: false, tickfont: {{ color: "#64748B" }} }},
         yaxis: {{
           range: [0, maxVal],
-          gridcolor: "rgba(255,255,255,0.08)",
-          zerolinecolor: "rgba(255,255,255,0.15)",
-          tickfont: {{ color: "#94A3B8" }}
+          gridcolor: "rgba(128,128,128,0.18)",
+          zerolinecolor: "rgba(128,128,128,0.28)",
+          tickfont: {{ color: "#64748B" }}
         }},
-        legend: {{ orientation: "h", y: 1.16, x: 0, font: {{ color: "#E2E8F0", size: 11 }} }}
+        legend: {{ orientation: "h", y: 1.16, x: 0, font: {{ color: "#64748B", size: 11 }} }}
+
       }};
 
       Plotly.newPlot("cashflowChart", initialTraces, layout, {{ displayModeBar: false, responsive: true }}).then(() => {{
@@ -489,10 +437,10 @@ with col_right:
     liquid_gauge_html = f"""
     <style>
       .gauge-deck {{
-        background: rgba(255, 255, 255, 0.04);
+        background: rgba(128, 128, 128, 0.08);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(128, 128, 128, 0.25);
         border-radius: 12px;
         padding: 18px 16px 14px 16px;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
@@ -567,7 +515,7 @@ with col_right:
         badge_color = "#EF4444" if pts < 0 else ("#22C55E" if pts >= 15 else "#F59E0B")
         pillar_html += f"""
         <div class="pillar-card">
-            <span style="color:#CBD5E1;">{pillar}</span>
+            <span style="opacity:0.85;">{pillar}</span>
             <span style="font-weight:700; color:{badge_color};">{pts} pts</span>
         </div>
         """
