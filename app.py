@@ -266,43 +266,68 @@ with col_right:
     elif delta_val < 0:
         delta_html = f'<div style="color:#EF4444; font-size:14px; font-weight:700; margin-top:4px;">▼ {delta_val} pts</div>'
 
-    liquid_gauge_html = f"""
-    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:'Inter',sans-serif; padding-top:4px;">
-      <svg viewBox="0 0 320 185" width="100%" style="max-width:340px; overflow:visible;">
-        <defs>
-          <filter id="liquidGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="4" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
+        liquid_gauge_html = f"""
+    <style>
+      .gauge-deck {{
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        padding: 18px 16px 14px 16px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Inter', sans-serif;
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+      }}
+      .gauge-deck:hover {{
+        transform: translateY(-4px) scale(1.015);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(56, 189, 248, 0.45);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      }}
+    </style>
+    <div style="padding: 4px;">
+      <div class="gauge-deck">
+        <svg viewBox="0 0 380 205" width="100%" style="max-width:360px; overflow:visible;">
+          <defs>
+            <filter id="liquidGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
 
-        <!-- Risk Zone Background Track -->
-        <path d="M 30 160 A 130 130 0 0 1 290 160" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="22" stroke-linecap="round"/>
+          <!-- Risk Zone Background Track -->
+          <path d="M 60 175 A 130 130 0 0 1 320 175" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="22" stroke-linecap="round"/>
 
-        <!-- Subtle Zone Markers (Red 0-50, Amber 50-75, Green 75-100) -->
-        <path d="M 30 160 A 130 130 0 0 1 160 30" fill="none" stroke="rgba(239,68,68,0.22)" stroke-width="22" stroke-dasharray="204.2 408.41"/>
-        <path d="M 160 30 A 130 130 0 0 1 251.9 68.1" fill="none" stroke="rgba(245,158,11,0.22)" stroke-width="22" stroke-dasharray="102.1 408.41"/>
-        <path d="M 251.9 68.1 A 130 130 0 0 1 290 160" fill="none" stroke="rgba(34,197,94,0.22)" stroke-width="22" stroke-dasharray="102.1 408.41"/>
+          <!-- Subtle Zone Markers (Red 0-50, Amber 50-75, Green 75-100) -->
+          <path d="M 60 175 A 130 130 0 0 1 190 45" fill="none" stroke="rgba(239,68,68,0.22)" stroke-width="22" stroke-dasharray="204.2 408.41"/>
+          <path d="M 190 45 A 130 130 0 0 1 281.9 83.1" fill="none" stroke="rgba(245,158,11,0.22)" stroke-width="22" stroke-dasharray="102.1 408.41"/>
+          <path d="M 281.9 83.1 A 130 130 0 0 1 320 175" fill="none" stroke="rgba(34,197,94,0.22)" stroke-width="22" stroke-dasharray="102.1 408.41"/>
 
-        <!-- Liquid Fill Progress Arc -->
-        <path id="liquidArc" d="M 30 160 A 130 130 0 0 1 290 160"
-              fill="none" stroke="{gauge_color}" stroke-width="22" stroke-linecap="round"
-              stroke-dasharray="{arc_length}" stroke-dashoffset="{arc_length}"
-              filter="url(#liquidGlow)"
-              style="transition: stroke-dashoffset 1.35s cubic-bezier(0.22, 1, 0.36, 1);" />
+          <!-- Liquid Fill Progress Arc -->
+          <path id="liquidArc" d="M 60 175 A 130 130 0 0 1 320 175"
+                fill="none" stroke="{gauge_color}" stroke-width="22" stroke-linecap="round"
+                stroke-dasharray="{arc_length}" stroke-dashoffset="{arc_length}"
+                filter="url(#liquidGlow)"
+                style="transition: stroke-dashoffset 1.35s cubic-bezier(0.22, 1, 0.36, 1);" />
 
-        <!-- Scale Labels -->
-        <text x="14" y="165" fill="#94A3B8" font-size="11" font-weight="600">0</text>
-        <text x="153" y="14" fill="#94A3B8" font-size="11" font-weight="600">50</text>
-        <text x="296" y="165" fill="#94A3B8" font-size="11" font-weight="600">100</text>
+          <!-- Cleanly Spaced Outer Scale Labels -->
+          <text x="36" y="180" text-anchor="end" fill="#94A3B8" font-size="13" font-weight="600">0</text>
+          <text x="190" y="20" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="600">50</text>
+          <text x="344" y="180" text-anchor="start" fill="#94A3B8" font-size="13" font-weight="600">100</text>
 
-        <!-- Center Score Readout -->
-        <text id="scoreText" x="160" y="132" text-anchor="middle" fill="#F8FAFC" font-size="38" font-weight="800">0 / 100</text>
-      </svg>
-      {delta_html}
+          <!-- Center Score Readout -->
+          <text id="scoreText" x="190" y="148" text-anchor="middle" fill="#F8FAFC" font-size="40" font-weight="800">0 / 100</text>
+        </svg>
+        {delta_html}
+      </div>
     </div>
     <script>
       requestAnimationFrame(() => {{
@@ -326,7 +351,7 @@ with col_right:
       requestAnimationFrame(animateCounter);
     </script>
     """
-    components.html(liquid_gauge_html, height=215)
+    components.html(liquid_gauge_html, height=245)
 
     # Clean Glass Scorecard Pillar Attribution
     pillar_html = ""
